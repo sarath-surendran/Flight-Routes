@@ -1,0 +1,118 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Longest Route - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">📏 Question 2: Longest Route Duration</h1>
+    </div>
+    
+    <p>Displaying the airport route with the maximum duration from its parent airport.</p>
+</div>
+
+{% if longest %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">🏆 Longest Route Found</h2>
+        <span class="badge badge-primary" style="font-size: 1.2rem; padding: var(--space-md) var(--space-lg);">
+            {{ longest.duration }} km
+        </span>
+    </div>
+    
+    <div class="result-box">
+        <div class="result-item">
+            <span class="result-label">Airport Code:</span>
+            <span class="result-value">{{ longest.code }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Airport Name:</span>
+            <span class="result-value">{{ longest.name|default:"Not specified" }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Parent Airport:</span>
+            <span class="result-value">{{ longest.parent.code }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Position:</span>
+            <span class="result-value">{{ longest.position|capfirst }} child</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Duration:</span>
+            <span class="result-value" style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">
+                {{ longest.duration }} km
+            </span>
+        </div>
+    </div>
+    
+    <h3 style="margin-top: var(--space-lg);">Route Path</h3>
+    <div class="path-display">
+        <div class="path-node">{{ longest.parent.code }}</div>
+        <div class="path-arrow">→</div>
+        <div class="path-node" style="background: var(--accent);">{{ longest.code }}</div>
+    </div>
+    <p style="text-align: center; margin-top: var(--space-md); color: var(--text-secondary);">
+        Distance: <strong>{{ longest.duration }} km</strong>
+    </p>
+</div>
+
+{% if top_routes %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Top 5 Longest Routes</h2>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Airport</th>
+                    <th>Parent</th>
+                    <th>Position</th>
+                    <th>Duration (km)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for route in top_routes %}
+                <tr>
+                    <td>
+                        {% if forloop.counter == 1 %}
+                            <span class="badge badge-warning">🥇 1st</span>
+                        {% elif forloop.counter == 2 %}
+                            <span class="badge badge-secondary" style="background: rgba(192, 192, 192, 0.2); color: #666;">🥈 2nd</span>
+                        {% elif forloop.counter == 3 %}
+                            <span class="badge badge-secondary" style="background: rgba(205, 127, 50, 0.2); color: #CD7F32;">🥉 3rd</span>
+                        {% else %}
+                            {{ forloop.counter }}
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ route.code }}</strong></td>
+                    <td>{{ route.parent.code }}</td>
+                    <td>{{ route.position|capfirst }}</td>
+                    <td>
+                        {% if forloop.first %}
+                            <strong style="color: var(--primary);">{{ route.duration }}</strong>
+                        {% else %}
+                            {{ route.duration }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-state-icon">📏</div>
+        <p class="empty-state-text">No routes available in the system yet.</p>
+        <a href="{% url 'add_route' %}" class="btn btn-primary">Add First Route</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

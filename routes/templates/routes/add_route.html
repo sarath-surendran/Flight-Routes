@@ -1,0 +1,150 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Add Route - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">➕ Add New Airport Route</h1>
+    </div>
+    
+    <p>Create a new airport node and connect it to the existing route tree structure.</p>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_code">Airport Code *</label>
+            {{ form.code }}
+            {% if form.code.errors %}
+                <ul class="errorlist">
+                    {% for error in form.code.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.code.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_name">Airport Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <ul class="errorlist">
+                    {% for error in form.name.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.name.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_parent">Parent Airport</label>
+            {{ form.parent }}
+            {% if form.parent.errors %}
+                <ul class="errorlist">
+                    {% for error in form.parent.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.parent.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_position">Position *</label>
+            {{ form.position }}
+            {% if form.position.errors %}
+                <ul class="errorlist">
+                    {% for error in form.position.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.position.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_duration">Duration (km)</label>
+            {{ form.duration }}
+            {% if form.duration.errors %}
+                <ul class="errorlist">
+                    {% for error in form.duration.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.duration.help_text }}</span>
+        </div>
+        
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Add Airport</button>
+            <a href="{% url 'index' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% if existing_airports %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Existing Airports</h2>
+        <span class="badge badge-primary">{{ existing_airports.count }}</span>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Has Left?</th>
+                    <th>Has Right?</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for airport in existing_airports %}
+                <tr>
+                    <td><strong>{{ airport.code }}</strong></td>
+                    <td>{{ airport.name|default:"-" }}</td>
+                    <td>
+                        {% if airport.position == 'root' %}
+                            <span class="badge badge-success">Root</span>
+                        {% elif airport.position == 'left' %}
+                            <span class="badge badge-primary">Left</span>
+                        {% else %}
+                            <span class="badge badge-warning">Right</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if airport.get_left_child %}
+                            <span class="badge badge-danger">Yes ({{ airport.get_left_child.code }})</span>
+                        {% else %}
+                            <span class="badge badge-success">Available</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if airport.get_right_child %}
+                            <span class="badge badge-danger">Yes ({{ airport.get_right_child.code }})</span>
+                        {% else %}
+                            <span class="badge badge-success">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,154 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Shortest Path - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">🗺️ Question 3: Shortest Path Between Airports</h1>
+    </div>
+    
+    <p>Calculate the shortest path between two airports using Breadth-First Search algorithm.</p>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_start_airport">Start Airport *</label>
+            {{ form.start_airport }}
+            {% if form.start_airport.errors %}
+                <ul class="errorlist">
+                    {% for error in form.start_airport.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.start_airport.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_end_airport">Destination Airport *</label>
+            {{ form.end_airport }}
+            {% if form.end_airport.errors %}
+                <ul class="errorlist">
+                    {% for error in form.end_airport.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.end_airport.help_text }}</span>
+        </div>
+        
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <button type="submit" class="btn btn-primary">Find Shortest Path</button>
+    </form>
+</div>
+
+{% if path %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">✅ Shortest Path Found</h2>
+        <span class="badge badge-success" style="font-size: 1.2rem; padding: var(--space-md) var(--space-lg);">
+            Total: {{ total_duration|floatformat:2 }} km
+        </span>
+    </div>
+    
+    <div class="result-box">
+        <div class="result-item">
+            <span class="result-label">Number of Hops:</span>
+            <span class="result-value">{{ path|length|add:"-1" }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Total Distance:</span>
+            <span class="result-value" style="font-size: 1.5rem; font-weight: 700; color: var(--success);">
+                {{ total_duration|floatformat:2 }} km
+            </span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Airports Visited:</span>
+            <span class="result-value">{{ path|length }}</span>
+        </div>
+    </div>
+    
+    <h3 style="margin-top: var(--space-lg);">Path Visualization</h3>
+    <div class="path-display">
+        {% for airport in path %}
+            <div class="path-node {% if forloop.first %}style="background: var(--success);"{% elif forloop.last %}style="background: var(--accent);"{% endif %}">
+                {{ airport.code }}
+                {% if forloop.first %}
+                    <small style="display: block; font-size: 0.7rem; margin-top: 2px;">START</small>
+                {% elif forloop.last %}
+                    <small style="display: block; font-size: 0.7rem; margin-top: 2px;">END</small>
+                {% endif %}
+            </div>
+            {% if not forloop.last %}
+                <div class="path-arrow">→</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    
+    <h3 style="margin-top: var(--space-xl);">Detailed Route Information</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Step</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Segment Distance</th>
+                    <th>Cumulative Distance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for airport in path %}
+                    {% if not forloop.last %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ airport.code }}</strong></td>
+                        <td><strong>{{ path|slice:forloop.counter|first|default:airport.code }}</strong></td>
+                        <td>
+                            {% with next_airport=path|slice:forloop.counter|first %}
+                                {% if next_airport.parent.id == airport.id %}
+                                    {{ next_airport.duration|default:"0" }} km
+                                {% elif airport.parent and airport.parent.id == next_airport.id %}
+                                    {{ airport.duration|default:"0" }} km
+                                {% else %}
+                                    - km
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% comment %} Calculate cumulative {% endcomment %}
+                            - km
+                        </td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="font-weight: bold; background: var(--background);">
+                    <td colspan="3">Total Distance</td>
+                    <td colspan="2">{{ total_duration|floatformat:2 }} km</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="card">
+    <div class="alert alert-error" style="position: static;">
+        <strong>❌ Path Not Found:</strong> {{ error }}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

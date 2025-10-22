@@ -1,0 +1,134 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Home - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">✈️ Flight Routes Management System</h1>
+    </div>
+    
+    <p>Welcome to the Airport Flight Routes System. This application implements a binary tree structure to manage and analyze airport connections efficiently.</p>
+    
+    <!-- Statistics Dashboard -->
+    {% if stats.total_airports > 0 %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_airports }}</div>
+            <div class="stat-label">Total Airports</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_routes }}</div>
+            <div class="stat-label">Total Routes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.max_depth }}</div>
+            <div class="stat-label">Max Tree Depth</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.leaf_nodes }}</div>
+            <div class="stat-label">Leaf Nodes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.root_nodes }}</div>
+            <div class="stat-label">Root Nodes</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <h2>Quick Actions</h2>
+    <div class="card-grid">
+        <div class="card">
+            <h3>➕ Add New Route</h3>
+            <p>Create a new airport node and connect it to existing routes.</p>
+            <a href="{% url 'add_route' %}" class="btn btn-primary">Add Route</a>
+        </div>
+        
+        <div class="card">
+            <h3>🔍 Search Nth Node</h3>
+            <p>Find the Nth node in left or right subtree using in-order traversal.</p>
+            <a href="{% url 'search_node' %}" class="btn btn-primary">Search</a>
+        </div>
+        
+        <div class="card">
+            <h3>📏 Longest Route</h3>
+            <p>Discover the airport route with maximum duration from its parent.</p>
+            <a href="{% url 'longest_route' %}" class="btn btn-primary">View</a>
+        </div>
+        
+        <div class="card">
+            <h3>🗺️ Shortest Path</h3>
+            <p>Calculate the shortest path between any two airports in the system.</p>
+            <a href="{% url 'shortest_path' %}" class="btn btn-primary">Calculate</a>
+        </div>
+    </div>
+</div>
+
+<!-- Airport List -->
+{% if airports %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">All Airports</h2>
+        <span class="badge badge-primary">{{ airports.count }} Airport{{ airports.count|pluralize }}</span>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Parent</th>
+                    <th>Position</th>
+                    <th>Duration (km)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for airport in airports %}
+                <tr>
+                    <td><strong>{{ airport.code }}</strong></td>
+                    <td>{{ airport.name|default:"-" }}</td>
+                    <td>
+                        {% if airport.parent %}
+                            {{ airport.parent.code }}
+                        {% else %}
+                            <span class="badge badge-primary">Root</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if airport.position == 'root' %}
+                            <span class="badge badge-success">Root</span>
+                        {% elif airport.position == 'left' %}
+                            <span class="badge badge-primary">Left</span>
+                        {% else %}
+                            <span class="badge badge-warning">Right</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ airport.duration|default:"-" }}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'edit_route' airport.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;">Edit</a>
+                            <a href="{% url 'delete_route' airport.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.875rem;">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-state-icon">✈️</div>
+        <p class="empty-state-text">No airports in the system yet.</p>
+        <a href="{% url 'add_route' %}" class="btn btn-primary">Add Your First Airport</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

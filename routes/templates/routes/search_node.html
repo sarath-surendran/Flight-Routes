@@ -1,0 +1,128 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Search Node - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">🔍 Question 1: Find Nth Left or Right Node</h1>
+    </div>
+    
+    <p>Find the Nth node in a specific subtree using in-order traversal (Left → Root → Right).</p>
+    
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_root_airport">Root Airport *</label>
+            {{ form.root_airport }}
+            {% if form.root_airport.errors %}
+                <ul class="errorlist">
+                    {% for error in form.root_airport.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.root_airport.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_direction">Direction *</label>
+            {{ form.direction }}
+            {% if form.direction.errors %}
+                <ul class="errorlist">
+                    {% for error in form.direction.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.direction.help_text }}</span>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_n">Node Position (N) *</label>
+            {{ form.n }}
+            {% if form.n.errors %}
+                <ul class="errorlist">
+                    {% for error in form.n.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <span class="form-help">{{ form.n.help_text }}</span>
+        </div>
+        
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+{% if result %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">✅ Node Found</h2>
+    </div>
+    
+    <div class="result-box">
+        <div class="result-item">
+            <span class="result-label">Airport Code:</span>
+            <span class="result-value">{{ result.code }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Airport Name:</span>
+            <span class="result-value">{{ result.name|default:"Not specified" }}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Parent Airport:</span>
+            <span class="result-value">
+                {% if result.parent %}
+                    {{ result.parent.code }}
+                {% else %}
+                    Root (No parent)
+                {% endif %}
+            </span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Position:</span>
+            <span class="result-value">{{ result.position|capfirst }}</span>
+        </div>
+        {% if result.duration %}
+        <div class="result-item">
+            <span class="result-label">Duration from Parent:</span>
+            <span class="result-value">{{ result.duration }} km</span>
+        </div>
+        {% endif %}
+        <div class="result-item">
+            <span class="result-label">Tree Depth:</span>
+            <span class="result-value">Level {{ result.get_depth }}</span>
+        </div>
+    </div>
+    
+    <h3 style="margin-top: var(--space-lg);">Path from Root</h3>
+    <div class="path-display">
+        {% for node in result.get_path_from_root %}
+            <div class="path-node">{{ node.code }}</div>
+            {% if not forloop.last %}
+                <div class="path-arrow">→</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="card">
+    <div class="alert alert-error" style="position: static;">
+        <strong>❌ Not Found:</strong> {{ error }}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
